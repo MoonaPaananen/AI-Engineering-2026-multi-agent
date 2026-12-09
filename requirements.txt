@@ -1,0 +1,2 @@
+python 3.11 or newer
+google adk 2.14.1
