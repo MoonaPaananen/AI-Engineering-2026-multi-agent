@@ -1,16 +1,18 @@
+import io
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 from google.genai import types
 from google.adk.models.lite_llm import LiteLlm
-from google.adk import Event, Workflow
 
 load_dotenv()
-
+from PIL import Image, ImageDraw
+BACKGROUND = "#e0f7fa"
 OUT_DIR = "output"
-CANVAS_PATH = os.path.join(OUT_DIR, "canvas.png")
+CANVAS_PATH = str(Path(OUT_DIR) / "canvas.png")
 SUBJECT = "A space rocket in space, with the Earth visible far away in the background."
 MAX_ITERATIONS = 10
-os.makedirs(OUT_DIR, exist_ok=True)
+Path(OUT_DIR).mkdir(parents=True, exist_ok=True)
 
 model = LiteLlm(
     model=os.environ["MODEL_ID"],
@@ -20,7 +22,7 @@ model = LiteLlm(
 
 def add_canvas_image(callback_context, llm_request):
     """Attaches the current canvas image to every model request."""
-    if not os.path.exists(CANVAS_PATH):
+    if not Path(CANVAS_PATH).exists():
         return None
     with open(CANVAS_PATH, "rb") as f:
         data = f.read()
