@@ -2,6 +2,7 @@ import os
 from dotenv import load_dotenv
 from google.genai import types
 from google.adk.models.lite_llm import LiteLlm
+from google.adk import Event, Workflow
 
 load_dotenv()
 

@@ -8,15 +8,14 @@ from pathlib import Path
 
 load_dotenv()
 
-def create_canvas(backgorund_col: str) -> str:
+def create_canvas(background_color: str) -> dict:
     """Creates a new 200x200 pixel canvas, replacing any existing one.
 
     Args:
-        background_color: Hex color such as #ffffff.
+        background_color: Hex color such as "#ffffff".
     """
     try:
-        image = Image.new("RGB", (200,200), color=backgorund_col)
-        image.save(CANVAS_PATH)
+        Image.new("RGB", (200, 200), color=background_color).save(CANVAS_PATH)
         return {"status": "success"}
     except Exception as e:
         return {"status": "error", "error_message": str(e)}
@@ -34,7 +33,7 @@ def draw_pixels(points: list[list[int]], color: str) -> dict:
         for x, y in points:
             draw.point((x, y), fill=color)
         image.save(CANVAS_PATH)
-        return {"status": "success"}
+        return {"status": "success", "message": "Pixels DONE"}
     except Exception as e:
         return {"status": "error", "error_message": str(e)}
 
@@ -51,7 +50,7 @@ def draw_line(x1: int, y1: int, x2: int, y2: int, line_width: int, color: str) -
         draw = ImageDraw.Draw(image)
         draw.line((x1, y1, x2, y2), fill=color, width=line_width)
         image.save(CANVAS_PATH)
-        return {"status" : "success"}
+        return {"status" : "success", "message" : "line DONE"}
     except Exception as e:
         return {"status": "error", "error_message": str(e)}
 
@@ -72,10 +71,9 @@ def draw_rectangle(x1: int, y1: int, x2: int, y2: int, line_width: int, color: s
         else:
             draw.rectangle([x1, y1, x2, y2], outline=color)
         image.save(CANVAS_PATH)
-        return {"status": "success"}
+        return {"status": "success", "message" : "rectangle DONE"}
     except Exception as e:
         return {"status": "error", "error_message": str(e)}
-
 
 def draw_circle(x1: int, y1: int, x2: int, y2: int, line_width: int, color: str, filled: bool = True) -> dict:
     """Draws a circle or an ellipse on the canvas. Origin (0,0) is the top-left corner.
@@ -95,7 +93,7 @@ def draw_circle(x1: int, y1: int, x2: int, y2: int, line_width: int, color: str,
         else: 
             draw.ellipse([x1, y1, x2, y2], outline=color, width=line_width)
         image.save(CANVAS_PATH)
-        return {"status": "success"}
+        return {"status": "success", "message" : "circle DONE"}
     except Exception as e:
         return {"status": "error", "error_message": str(e)}
 
@@ -109,27 +107,34 @@ def draw_polygon(points: list[list[int]], color: str, filled: bool = True) -> di
     """
     try:
         image = Image.open(CANVAS_PATH).convert("RGB")
+        pts = [tuple(p) for p in points]
         draw = ImageDraw.Draw(image)
-        if filled: 
-            for x, y in points:
-                draw.polygon((x, y), fill=color)
-        else: 
-            for x, y in points:
-                draw.polygon((x, y), outline=color)
+        if filled:
+            draw.polygon(pts, fill=color)
+        else:
+            draw.polygon(pts, outline=color)
         image.save(CANVAS_PATH)
-        return {"status": "success"}
+        return {"status": "success", "message" : "polygon DONE"}
     except Exception as e:
         return {"status": "error", "error_message": str(e)}
+
 
 painter_agent = LlmAgent(
     name="painter_agent",
     model=model,
-    description="Creates a 200x200 digital painting.",
+    description="Draws and refines a 200x200 digital painting.",
     instruction=f"""Your a painter  Subject: {SUBJECT}
 You draw on a 200x200 pixel canvas with the drawing tools. Origin (0,0) is the
 top-left corner and the image attached to each request.
 
-You must use the given feedback to iteratively improve the artwork.
+If the canvas does not exist yet, call create_canvas first. Then draw the
+whole scene with draw_shapes: large shapes first (sky, sea, ground), then details.
+
+If you received feedback, do NOT call create_canvas.
+Apply ONLY the changes the feedback asks for. Never repaint the background or
+fill large areas over existing objects.
+
+Use at most 3 tool calls per turn.
 """,
     tools=[create_canvas, draw_pixels, draw_line, draw_rectangle,
            draw_circle, draw_polygon],

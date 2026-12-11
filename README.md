@@ -1,8 +1,10 @@
+Initialising
 ```
 python3 -m venv .venv
 .venv/scripts/activate
 pip install "google-adk==2.14.1" "litellm==1.109.1"
 ```
+Run 
 
 Agent 1: Painter
 - The Painter agent produces or modifies a digital drawing on a canvas. It should call tools for drawing pixels on the canvas.

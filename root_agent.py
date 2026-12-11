@@ -1,34 +1,34 @@
 import os
 from pathlib import Path
-from google.adk import Event, Workflow
-import painter
-import critic
-from shared import SUBJECT, add_canvas_image, exit_loop, model, CANVAS_PATH, OUT_DIR, MAX_ITERATIONS
 from dotenv import load_dotenv
+from google.adk import Event, Workflow
+from painter import painter_agent
+from critic import critic_agent
+from shared import CANVAS_PATH, OUT_DIR, MAX_ITERATIONS
 
 load_dotenv()
 
-def finish():
-    
-    return Event(route="FINISH")
+def finish(node_input: str, round_count: int = 0):
+    print(f"Agent finished after {round_count} rounds.")
+    return Event(message=f"Agent finished after {round_count} rounds.")
 
-def save_round(callback_context):
-    """Saves every round of Painter turn of the image as round_xxx-png"""
-    n = callback_context.state.get("round", 0) + 1
-    callback_context.state["round"] = n
+def save_round(node_input: str, round_count: int = 0):
+    """Saves every round of Painter turn of the image as round_xxx-png."""
+    n = round_count + 1
     if os.path.exists(CANVAS_PATH):
         Path(OUT_DIR, f"round_{n:03d}.png").write_bytes(Path(CANVAS_PATH).read_bytes())
-    return None
+    text = (node_input or "").strip()
+    return Event(output=text, state={"round_count": n})
 
-def router(context, node_input):
-    rounds = context.state.get("round", 0)
-    feedback = context.state.get("critic_feedback", "")
-    if "STOP" in str(feedback) or rounds >= MAX_ITERATIONS:
-        return Event(route="STOP")
-    return Event(route="CONTINUE")
+def router(node_input: str, round_count: int = 0):
+    """Stops when the critic approves or the round limit is reached."""
+    done = "painting is done" in node_input.lower()
+    if done or round_count >= MAX_ITERATIONS:
+        return Event(route="STOP", output=node_input)
+    return Event(route="CONTINUE", output=node_input)
 
 root_agent = Workflow(
     name="root_agent",
-    edges=[("START", painter.painter_agent, save_round, critic.critic_agent, router),
-           (router, {"CONTINUE": painter.painter_agent, "STOP" : finish}),],
+    edges=[("START", painter_agent, save_round, critic_agent, router), # produces node_inputs
+           (router, {"CONTINUE": painter_agent, "STOP" : finish}),]
 )
