@@ -1,5 +1,5 @@
-python 3.11 or newer
+# Python 3.11 or newer required
 google-adk==2.14.1
 litellm==1.109.1
-Pillow
-python-dotenv
+Pillow==13.0.0
+python-dotenv==1.2.4

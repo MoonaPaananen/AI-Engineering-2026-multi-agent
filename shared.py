@@ -4,14 +4,15 @@ from pathlib import Path
 from dotenv import load_dotenv
 from google.genai import types
 from google.adk.models.lite_llm import LiteLlm
+from PIL import Image, ImageDraw
 
 load_dotenv()
-from PIL import Image, ImageDraw
-BACKGROUND = "#e0f7fa"
+
 OUT_DIR = "output"
+SCENE_LOG = os.path.join(OUT_DIR, "scene_log.txt")
 CANVAS_PATH = str(Path(OUT_DIR) / "canvas.png")
 SUBJECT = "A space rocket in space, with the Earth visible far away in the background."
-MAX_ITERATIONS = 10
+MAX_ITERATIONS = 30
 Path(OUT_DIR).mkdir(parents=True, exist_ok=True)
 
 model = LiteLlm(
