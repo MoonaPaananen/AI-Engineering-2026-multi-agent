@@ -1,30 +1,30 @@
 import os
-from google.adk import Event
+from dotenv import load_dotenv
 from google.genai import types
 from google.adk.models.lite_llm import LiteLlm
 
-SUBJECT= "Cat"
-MAX_ITERATIONS = 30
-CANVAS_PATH = ""
+load_dotenv()
+
+OUT_DIR = "output"
+CANVAS_PATH = os.path.join(OUT_DIR, "canvas.png")
+SUBJECT = "A space rocket in space, with the Earth visible far away in the background."
+MAX_ITERATIONS = 10
+os.makedirs(OUT_DIR, exist_ok=True)
 
 model = LiteLlm(
-    model="openai/jwwqblcgkizlhxjjbkcp",
-    api_base="https://api.lehmus-ai.oulu.fi/v1",
+    model=os.environ["MODEL_ID"],
+    api_base=os.environ["LEHMUS_API_URL"],
     api_key=os.environ["LEHMUS_API_KEY"],
 )
 
-def exit_loop():
-    return 
-
-def add_canvas_image():
-    """Appends the current canvas as an image part to every model request."""
+def add_canvas_image(callback_context, llm_request):
+    """Attaches the current canvas image to every model request."""
     if not os.path.exists(CANVAS_PATH):
         return None
     with open(CANVAS_PATH, "rb") as f:
-        image_data = f.read()
-        image_part = types.Part(
-            inline_data = types.Blob(
-                data_type = "image/png",
-                data = image_data
-            )
-        )
+        data = f.read()
+    llm_request.contents.append(types.Content(role="user", parts=[
+        types.Part(text="Current state of the canvas:"),
+        types.Part.from_bytes(data=data, mime_type="image/png"),
+    ]))
+    return None

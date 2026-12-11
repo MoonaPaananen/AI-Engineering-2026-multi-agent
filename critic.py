@@ -1,12 +1,15 @@
 from google.adk.agents import LlmAgent
-import shared
+from shared import SUBJECT, add_canvas_image, exit_loop, model
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 critic_agent = LlmAgent(
     name="critic_agent",
-    model=shared.model,
+    model=model,
     description="Evaluates the drawing visually and gives feedback.",
-    instructions=f"""You are an art critic. The subjecct of the painting is: {shared.SUBJECT}
+    instruction=f"""You are an art critic. The subjecct of the painting is: {SUBJECT}
     Look at the attached image of the canvas (200x200 pixels) and evaluate it.
     Reply in this format:
     WORKS WELL: ...
@@ -16,5 +19,5 @@ critic_agent = LlmAgent(
     little improvement, call the exit_loop tool instead of giving feedback.""",
     tools=[exit_loop],
     output_key="critic_feedback",
-    before_model_callback=shared.add_canvas_image
+    before_model_callback=add_canvas_image
 )

@@ -3,3 +3,8 @@
 __pycache__
 canvas.png
 run.py 
+output/
+__init__.py
+round_001.png
+canvas copy.png
+conversation_log.txt
